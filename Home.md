@@ -36,7 +36,7 @@ The particle system is composed primarily of 3 classes.
 
 ###### To make everything more clear, let me give you an example:
 
-Imagine that our game character creates different dust particles as he walks, that means that he has a particle system attached to him, that moves with the character, and is deactivated when the player isn't walking. This particle system has different emitters, one emitter for each particle the player throws when walking.
+Imagine that our game character creates different dust particles as he walks, that means that he has a particle system attached to him, that moves with the character, and is deactivated when the player isn't walking. This particle system has different emitters, one emitter for each type of particle the player throws when walking.
 
 ![Super Mario Run: Análisis y evolución del éxito de Nintendo ...](https://pickaso.com/wp-content/uploads/2017/01/supermario.png)
 
@@ -44,11 +44,23 @@ Imagine that our game character creates different dust particles as he walks, th
 
 ## About my approach to the problem: 
 
-Later ill talk about the features and what can you do with the particle system.
+Later ill talk about the features and what can you do with the particle system. Now let's focus on how it works:
 
-#### Emitter:
+### Particle system:
 
-**About the object pool:** As the emitter is the element that throws particles, the first that comes to mind is that this element will be the one that creates the particles when he needs them and the particles will delete themselves when their lifetime reaches 0, well that is not a good approach.
+**Push emitter**: Every emitter created must be pushed to a ParticleSystem emitterVector. If not, the emitter will never be uptated.
+
+
+
+**Activate and deactivate**: It calls the functions Activate and Deactivate form the emitters in the emitterVector, wich set a bool in true or false. This bool manages if the emitter can or can not call ThrowParticles() (Explained later).
+
+
+
+**Move:** Move(int x, int y), is a function that changes the position of the particle system and its emitters (respecting their relative position to the particle system).
+
+### Emitter:
+
+**Object pool:** As the emitter is the element that throws particles, the first that comes to mind is that this element will be the one that creates the particles when he needs them and the particles will delete themselves when their lifetime reaches 0, well that is not a good approach.
 
 Creating and destroying objects takes time, instead, a good idea is to calculate the maximum amount of particles the emitter will be producing, create them when we create the emitter and just activate the particles when we throw them, and deactivate them when their life reaches 0.
 
@@ -101,7 +113,7 @@ They are used to (if indicated in the constructor) randomly generate values to g
 
 
 
-#### Particle:
+### Particle:
 
 Generic code you could find to make any particle, just an object that moves, checks its life time and gets drawn on screen. The only code that you could find unusual is the Activate() function.
 
@@ -111,4 +123,48 @@ Generic code you could find to make any particle, just an object that moves, che
 bool Activate(float x, float y, float speedX, float speedY, float accX, float accY, float angularSpeed);
 ```
 
-All its parameters are given by the generate functions.
+All its parameters are given by the generate functions. And it may be a good moment to ask why we do this, when all the particles are created at the beginning.
+
+First, it makes the code more customizable, you can create setter functions to the emitters, to change the direction or qualities of the particles you throw.
+
+It also allows to move the emitters, without affecting the previously emitted particles and not having to notify the rest of the particles about the position change of their spawn point.
+
+And it makes unnecessary to store the original values of the particle for when it needs to be restarted.
+
+
+
+## Features of this particle system:
+
+### Particle
+
+- Speed, acceleration and rotation speed.
+- Animation support. (Check file Animation.h).
+- The particles get more transparent as their time life gets lower (bool fade inside Particle constructor).
+
+
+
+### Emitter
+
+- Object pool implemented.
+- Randomizer options when throwing particles:
+  -  Position.
+  - Speed.
+  - Acceleration.
+  - Rotation speed.
+- They move with the particle system respecting their relative positions.
+
+
+
+### Particle system:
+
+- Can enable/disable all emitters that it controls (press 1 and 2 in the keyboard).
+- Can move all emitters that it controls to your mouse position in the screen (press 3 in the keyboard).
+
+
+
+It is able to deal with 9000 particles simultaneously without dropping from 60 FPS in my computer (16 GB Ram DDR4, CPURyzen 3 2200G).
+
+
+
+![img](https://lh3.googleusercontent.com/oy5TJ_9kGXW55JgfqRYAafOnmKwVI6fQO_fh4LbsFo2ORRHebUBDifMRsRZvEE2pNyXNzeNGVNlruyP5NFqce5cwVK4RxKoNe8R5ST-yzMdcj_bpjSik7EZt9Ap7fpIop7WG4hNQ_-U)
+
