@@ -4,6 +4,8 @@ Hi, I am(https://www.linkedin.com/in/jose-luís-redondo-tello-44918b19b/> (Jose 
 
 
 
+This particle system was created using SDL library and C++;
+
 ## What is a particle system?
 
 A particle system is a collection of independent objects, often represented by a simple shape or dot (definition from https://natureofcode.com/book/chapter-4-particle-systems/).
@@ -46,6 +48,10 @@ Imagine that our game character creates different dust particles as he walks, th
 
 Later ill talk about the features and what can you do with the particle system. Now let's focus on how it works:
 
+
+
+
+
 ### Particle system:
 
 **Push emitter**: Every emitter created must be pushed to a ParticleSystem emitterVector. If not, the emitter will never be uptated.
@@ -57,6 +63,10 @@ Later ill talk about the features and what can you do with the particle system. 
 
 
 **Move:** Move(int x, int y), is a function that changes the position of the particle system and its emitters (respecting their relative position to the particle system).
+
+
+
+
 
 ### Emitter:
 
@@ -113,6 +123,8 @@ They are used to (if indicated in the constructor) randomly generate values to g
 
 
 
+
+
 ### Particle:
 
 Generic code you could find to make any particle, just an object that moves, checks its life time and gets drawn on screen. The only code that you could find unusual is the Activate() function.
@@ -130,6 +142,8 @@ First, it makes the code more customizable, you can create setter functions to t
 It also allows to move the emitters, without affecting the previously emitted particles and not having to notify the rest of the particles about the position change of their spawn point.
 
 And it makes unnecessary to store the original values of the particle for when it needs to be restarted.
+
+
 
 
 
@@ -162,9 +176,130 @@ And it makes unnecessary to store the original values of the particle for when i
 
 
 
-It is able to deal with 9000 particles simultaneously without dropping from 60 FPS in my computer (16 GB Ram DDR4, CPURyzen 3 2200G).
+
+
+It is able to deal with 9000 particles simultaneously without dropping from 60 FPS in my computer (16 GB Ram DDR4, CPU Ryzen 3 2200G).
 
 
 
 ![img](https://lh3.googleusercontent.com/oy5TJ_9kGXW55JgfqRYAafOnmKwVI6fQO_fh4LbsFo2ORRHebUBDifMRsRZvEE2pNyXNzeNGVNlruyP5NFqce5cwVK4RxKoNe8R5ST-yzMdcj_bpjSik7EZt9Ap7fpIop7WG4hNQ_-U)
+
+
+
+
+
+## Before you start working on it, please take this in consideration:
+
+### Object pool:
+
+They are quick to iterate, BUT they have a big downside.
+
+The frame you create them you also create ALL the particles it will throw, don't create a lot of big particle systems in the same frame. Also, particle systems don't tend to have a lot of particles, 20-30 should give you nice results for the most things you might want to create, but if you need thousands of particles to reach the desired effect, consider using a plain animation that loops itself.
+
+If must by all means load a lot of big particle systems in the same frame, consider fractioning the creation of particles, for example:
+
+Create the particles you will need when you call the first throw, then, when you need to activate more particles but all of the particles of the vector are active, create new ones. 
+
+
+
+### Using delta time here might seem a good idea but...
+
+![img](https://lh3.googleusercontent.com/PutHNQytD21biyVqGbXq1CJJgFGZBhhQ0XyuMtyoFV6EjAOHR0VCF8ThA5-oOHDuL7K2Ga_G4e9t2oBGA2ucxpMM7-LH9CtWFmulMs2QGKEsz0zWhc5H-GN4fmraSwshmGCzyoGGz9s)
+
+All the project movement is in function of dt (time it took between frames, calculated in App.cpp), so when you drop frames the game doesn't seem like it slows down.
+
+But why not here?
+
+Well, if we miss 2 or 3 frames (you load a big zone in the middle of the execution, or need to calculate some heavy logic), you will throw 3 times the particles you should throw that frame, potentially causing more dropped frames, also, as you created all the particles you might need at the constructor of the emitter, but you have thrown the particles of 3-4 frames in only one, you will see as if suddenly the emitter stopped, and it started working again (it looks bad).
+
+So, i recommend you to calculate the particles you will be throwing per frame beforehand, and use that instead of delta time.
+
+But if you don't have dropped frame issues, using delta time might not cause any problem.
+
+
+
+### This function shouldn't be like this inside your game:
+
+![img](https://lh3.googleusercontent.com/hXYI2ddzNIrTEnVfiePSXX02r_zFrOvrQIHO0zPbtRjtwyT635i7f0mHb2VbWGWh90Yexhc8G9GIeAKVeUsJuzdPciv6UjRYGWe-6HDF_2r5qbUXfP2YaEc79Gb4pKwKwurCMINuL8M)
+
+Emitters shouldn't be the ones updating the particles, they should just throw them.
+
+The one in charge of Updating the particles should be an entity manager. I'm not gonna go in the insides of it, but here you can get a good introduction about what it is (Actually this system is not used professionally, but it functions well and not hard to implement): https://www.youtube.com/watch?v=ub0DXaeV6hA
+
+
+
+## Exercises
+
+### TODO 0
+
+Download the code in the repository and take a look at the Particle system folder and look at its .h files.
+
+Remember to change the project direction to the Game folder and the debug configuration to x86.
+
+
+
+### TODO 1
+
+Sum the speed to the position of the particle, do the same with the angular speed and the particle angle.
+
+
+
+### TODO 2
+
+Call the function Activate(), and pass the parameters using the Generate...() functions.
+
+
+
+### TODO 3
+
+Calculate the max number of particles that you will have simultaneously.
+
+The particle rate * particles life time.
+
+
+
+### TODO 4
+
+Create an emitter and push it to the particle system.
+
+You should see your own particle system on the screen right now :D
+
+
+
+### TODO 5
+
+Uncomment the extra code, that is a nice example of the different things you can do with this particle system.
+
+
+
+![img](https://lh5.googleusercontent.com/KWOpkm2jK6czMj_lYWlMkf4QRnebtSlaf3m8Aw0yDYRxonFF7KIhpyDrh5EDAL7ekaehbY6J5VWNJKZVCIUJ7W1eez2UArNMhgHjj-rNZn6RaNBz2Jl3r71D8V9DfP3Dvv00MnSk5CI)
+
+
+
+### Extra:
+
+Implement an entity manager, and make the particles and the particle systems update there.
+
+
+
+# Possible improvements
+
+- Change std vectors for std arrays (they are a little bit faster, but are less "flexible" when working with them, but since we just need to iterate a lot of objects, we should prioritize iteration speed). The change will not be very notable thought.
+- Using SDL_SetTextureColorMod(), make the color of the particles change depending on their life time.
+- Adding camera culling would make a big difference in performance, here is a link to the research a classmate did about the subject: https://ferba93.github.io/Camera-Culling-and-Sprite-Ordering/
+
+## Documentation used:
+
+https://natureofcode.com/book/chapter-4-particle-systems/
+
+https://www.khanacademy.org/computing/computer-programming/programming-natural-simulations/programming-particle-systems/a/a-particle-system
+
+https://processing.org/examples/simpleparticlesystem.html
+
+Game programming patterns.
+
+In case you are really interested in particle systems, cocos2d is a 2D engine, you can take a look at their code and see how they did their particle system:
+
+https://docs.cocos2d-x.org/cocos2d-x/v3/en/other_node_types/particles.html
+
 
