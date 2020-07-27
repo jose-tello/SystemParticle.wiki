@@ -122,7 +122,13 @@ The parameters of the Activate functions are given by the generate functions.
 They are used to (if indicated in the constructor) randomly generate values to give to the particles between given values. They are just called in ThrowParticles() when you activate a particle.
 
 
+**THIS FUCTIONALITY IS NOT IN THE EXERCICES CODE**
+**Camera culling**: Particles that are not on the screen will not be rendered.
 
+
+**Active particles are allways in the begining of the particles array**: That means that when we arrive at a non active particle, we will break the loop. 
+
+The perfomance improvement is really notable when we need to constantlly activate and deactivate the emitters, but it means a lot of changes on the code, and make it a little more complicated, thats why i didn't include it in the exercices code.
 
 
 ### Particle:
@@ -154,6 +160,8 @@ And it makes unnecessary to store the original values of the particle for when i
 - Speed, acceleration and rotation speed.
 - Animation support. (Check file Animation.h).
 - The particles get more transparent as their time life gets lower (bool fade inside Particle constructor).
+- Particles can also fade to color.
+- Camera culling.
 
 
 
@@ -161,12 +169,12 @@ And it makes unnecessary to store the original values of the particle for when i
 
 - Object pool implemented.
 - Randomizer options when throwing particles:
-  -  Position.
+  - Position.
   - Speed.
   - Acceleration.
   - Rotation speed.
 - They move with the particle system respecting their relative positions.
-
+- Implemented particle vector ordered.
 
 
 ### Particle system:
@@ -179,7 +187,7 @@ And it makes unnecessary to store the original values of the particle for when i
 
 
 It is able to deal with 9000 particles simultaneously without dropping from 60 FPS in my computer (16 GB Ram DDR4, CPU Ryzen 3 2200G).
-
+(This is using the exercices code, the full code folder code should be able to deal with 20-25% more particles due to an optimitzation on the animation module).
 
 
 ![img](https://lh3.googleusercontent.com/oy5TJ_9kGXW55JgfqRYAafOnmKwVI6fQO_fh4LbsFo2ORRHebUBDifMRsRZvEE2pNyXNzeNGVNlruyP5NFqce5cwVK4RxKoNe8R5ST-yzMdcj_bpjSik7EZt9Ap7fpIop7WG4hNQ_-U)
