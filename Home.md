@@ -123,6 +123,8 @@ They are used to (if indicated in the constructor) randomly generate values to g
 
 
 **THIS FUCTIONALITY IS NOT IN THE EXERCICES CODE**
+
+
 **Camera culling**: Particles that are not on the screen will not be rendered.
 
 
